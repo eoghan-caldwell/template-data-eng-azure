@@ -1,0 +1,35 @@
+{
+  "name": "Http_Source_Dataset",
+  "properties": {
+    "description": "Generic HTTP dataset for REST API ingestion",
+    "linkedServiceName": {
+      "referenceName": "Http_LinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "parameters": {
+      "relativeUrl": {
+        "type": "string"
+      },
+      "requestMethod": {
+        "type": "string",
+        "defaultValue": "GET"
+      }
+    },
+    "type": "HttpFile",
+    "typeProperties": {
+      "relativeUrl": {
+        "value": "@dataset().relativeUrl",
+        "type": "Expression"
+      },
+      "requestMethod": {
+        "value": "@dataset().requestMethod",
+        "type": "Expression"
+      }
+    },
+    "annotations": [
+      "http",
+      "rest-api",
+      "foundation-dataset"
+    ]
+  }
+}

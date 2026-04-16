@@ -1,0 +1,67 @@
+{
+  "name": "Ingest_Raw_To_ADLS",
+  "properties": {
+    "description": "Generic raw ingestion pipeline landing data into ADLS Gen2 raw zone",
+    "parameters": {
+      "sourceName": {
+        "type": "string"
+      },
+      "ingestDate": {
+        "type": "string"
+      },
+      "targetFileName": {
+        "type": "string",
+        "defaultValue": "data.json"
+      }
+    },
+    "activities": [
+      {
+        "name": "Copy_Source_To_ADLS_Raw",
+        "type": "Copy",
+        "policy": {
+          "timeout": "7.00:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "HttpSource",
+            "httpRequestTimeout": "00:05:00"
+          },
+          "sink": {
+            "type": "BinarySink"
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "Http_Source_Dataset",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ADLS_Raw_Dataset",
+            "type": "DatasetReference",
+            "parameters": {
+              "folderPath": {
+                "value": "@concat(pipeline().parameters.sourceName, '/', pipeline().parameters.ingestDate)",
+                "type": "Expression"
+              },
+              "fileName": {
+                "value": "@pipeline().parameters.targetFileName",
+                "type": "Expression"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      "raw-ingestion",
+      "adls",
+      "foundation-pipeline"
+    ]
+  }
+}

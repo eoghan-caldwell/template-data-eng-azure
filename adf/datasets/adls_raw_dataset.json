@@ -1,0 +1,35 @@
+{
+  "name": "ADLS_Raw_Dataset",
+  "properties": {
+    "description": "Generic ADLS Gen2 dataset for raw ingestion",
+    "linkedServiceName": {
+      "referenceName": "ADLS_Gen2_LinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "parameters": {
+      "folderPath": {
+        "type": "string"
+      },
+      "fileName": {
+        "type": "string"
+      }
+    },
+    "type": "AzureBlobFSFile",
+    "typeProperties": {
+      "fileSystem": "raw",
+      "folderPath": {
+        "value": "@dataset().folderPath",
+        "type": "Expression"
+      },
+      "fileName": {
+        "value": "@dataset().fileName",
+        "type": "Expression"
+      }
+    },
+    "annotations": [
+      "raw-zone",
+      "adls-gen2",
+      "foundation-dataset"
+    ]
+  }
+}

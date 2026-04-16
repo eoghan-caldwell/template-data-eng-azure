@@ -1,0 +1,21 @@
+{
+  "name": "Http_LinkedService",
+  "properties": {
+    "description": "HTTP linked service for REST API ingestion",
+    "type": "HttpServer",
+    "typeProperties": {
+      "url": "https://api.example.com",
+      "authenticationType": "Anonymous",
+      "enableServerCertificateValidation": true
+    },
+    "connectVia": {
+      "referenceName": "AutoResolveIntegrationRuntime",
+      "type": "IntegrationRuntimeReference"
+    },
+    "annotations": [
+      "http",
+      "api",
+      "foundation-linked-service"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Full_Ingestion_Pipeline",
+  "properties": {
+    "description": "End-to-end ingestion pipeline: Raw -> Bronze -> Silver -> Validate",
+    "parameters": {
+      "sourceName": { "type": "string" },
+      "ingestDate": { "type": "string" }
+    },
+    "activities": [
+      {
+        "name": "Ingest_Raw",
+        "type": "ExecutePipeline",
+        "typeProperties": {
+          "pipeline": {
+            "referenceName": "Ingest_Raw_To_ADLS",
+            "type": "PipelineReference"
+          },
+          "parameters": {
+            "sourceName": "@pipeline().parameters.sourceName",
+            "ingestDate": "@pipeline().parameters.ingestDate"
+          }
+        }
+      },
+      {
+        "name": "Run_Bronze_ETL",
+        "type": "SynapseNotebook",
+        "dependsOn": [{ "activity": "Ingest_Raw", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebook": {
+            "referenceName": "bronze_etl",
+            "type": "NotebookReference"
+          }
+        }
+      },
+      {
+        "name": "Run_Silver_ETL",
+        "type": "SynapseNotebook",
+        "dependsOn": [{ "activity": "Run_Bronze_ETL", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebook": {
+            "referenceName": "silver_etl",
+            "type": "NotebookReference"
+          }
+        }
+      },
+      {
+        "name": "Validate_Silver",
+        "type": "WebActivity",
+        "dependsOn": [{ "activity": "Run_Silver_ETL", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "url": "https://<function-app>.azurewebsites.net/api/validator",
+          "method": "GET",
+          "queryParameters": {
+            "container": "silver",
+            "path": "@pipeline().parameters.sourceName"
+          }
+        }
+      }
+    ]
+  }
+}

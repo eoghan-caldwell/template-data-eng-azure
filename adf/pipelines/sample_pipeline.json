@@ -1,0 +1,11 @@
+{
+  "name": "Ingest_Raw_To_ADLS",
+  "properties": {
+    "activities": [
+      {
+        "name": "Copy",
+        "type": "Copy"
+      }
+    ]
+  }
+}
